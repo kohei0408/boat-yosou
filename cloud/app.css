@@ -1,0 +1,15 @@
+/* iPhone向けの組み替え。元の部品の見た目はそのまま使う */
+html{-webkit-text-size-adjust:100%}body{padding-bottom:calc(76px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+button,label,li[data-r]{touch-action:manipulation}
+nav{top:0;padding-top:env(safe-area-inset-top)}nav>div.tp{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 16px 6px}
+.tp h1{font-size:19px;text-shadow:none;white-space:nowrap}.tp h1 small{font-size:14px;font-weight:400;color:var(--mute);margin-left:4px}
+#up{margin:0;font-size:13px;color:var(--mute);text-align:right}#up.late{color:#ffdb2b}
+#vv{padding-top:0}.view[hidden]{display:none}.view>h2:first-child{margin-top:20px}
+.how{margin:0 0 12px;color:var(--mute);font-size:14px}.how summary{display:inline-flex;align-items:center;min-height:44px;color:var(--ice);cursor:pointer;list-style:none}.how summary::-webkit-details-marker{display:none}.how summary::after{content:"";width:7px;height:7px;margin:-3px 0 0 9px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}.how[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+#tb{position:fixed;inset:auto 0 0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#000;border-top:1px solid var(--line);padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left))}
+#tb button{display:grid;justify-items:center;align-content:center;gap:5px;height:64px;padding:0;border:0;border-top:3px solid transparent;background:none;color:var(--mute);font:inherit;cursor:pointer}
+#tb b{font:600 23px/1 var(--num);font-variant-numeric:tabular-nums}#tb span{font-size:12px;line-height:1.2;font-weight:600}#tb button[aria-pressed=true]{color:var(--ice);border-color:var(--ice)}#tb button:focus-visible{outline-offset:-3px}
+#v-stat header{margin-inline:calc(50% - 50vw)}#v-stat header h1{font-size:15px}
+@media(max-width:600px){#v-stat header>div{min-height:500px!important}#v-stat header .big{font-size:96px}}
+@media(min-width:1000px){#tb{padding-inline:calc(50vw - 300px)}}
+footer a{color:var(--ice)}
