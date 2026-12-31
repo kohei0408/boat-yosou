@@ -1,0 +1,52 @@
+name: 予想
+on:
+  schedule:
+    - cron: '7,37 22,23,0-14 * * *'   # 日本時間 7:07〜23:37。止まっていた時の再開も兼ねる
+  workflow_dispatch:
+    inputs:
+      handoff: {description: 前の実行からの引き継ぎ, default: '0'}
+permissions: {contents: write, actions: write}
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', PYTHONUTF8: '1'}
+    steps:
+      - id: guard
+        name: 二重に動かさない
+        run: |
+          for i in $(seq 1 30); do
+            n=$(gh run list --workflow yosou.yml --status in_progress --json databaseId --jq '[.[]|select(.databaseId<${{ github.run_id }})]|length')
+            [ "$n" = 0 ] && { echo go=1 >> $GITHUB_OUTPUT; exit 0; }
+            [ "${{ inputs.handoff }}" = 1 ] || break
+            sleep 10
+          done
+          echo "別の実行が動いているので終わる"
+      - if: steps.guard.outputs.go == '1'
+        uses: actions/checkout@v4
+      - if: steps.guard.outputs.go == '1'
+        uses: actions/checkout@v4
+        with: {ref: gh-pages, path: site}
+      - if: steps.guard.outputs.go == '1'
+        uses: actions/setup-python@v5
+        with: {python-version: '3.14', cache: pip}
+      - if: steps.guard.outputs.go == '1'
+        uses: actions/cache@v4
+        with: {path: hist, key: 'hist-${{ github.run_id }}', restore-keys: hist-}
+      - if: steps.guard.outputs.go == '1'
+        name: 予想して公開
+        id: main
+        run: |
+          pip install -q -r requirements.txt
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python -W ignore cloud/runner.py
+      - if: always() && steps.guard.outputs.go == '1'
+        name: 締切前の予想の記録を残す
+        run: |
+          d=$(ls site/state 2>/dev/null | tail -1); [ -n "$d" ] && [ -f site/state/$d/predictions_today.csv ] || exit 0
+          mkdir -p records/$d; cp site/state/$d/*.csv records/$d/; git add records; git diff --cached --quiet && exit 0
+          git commit -qm "記録 $d"; git pull -q --rebase; git push -q
+      - if: steps.main.outputs.next == '1'
+        name: 次の実行へ引き継ぐ
+        run: gh workflow run yosou.yml -f handoff=1
