@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       handoff: {description: 前の実行からの引き継ぎ, default: '0'}
+      minutes: {description: 動かす長さ（分）, default: '300'}
 permissions: {contents: write, actions: write}
 jobs:
   run:
@@ -40,7 +41,7 @@ jobs:
           pip install -q -r requirements.txt
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python -W ignore cloud/runner.py
+          LIMIT_MIN="${{ inputs.minutes || '300' }}" python -W ignore cloud/runner.py
       - if: always() && steps.guard.outputs.go == '1'
         name: 締切前の予想の記録を残す
         run: |
